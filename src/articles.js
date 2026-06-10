@@ -4,7 +4,7 @@ export const articles = [
     title: 'AIエージェントCLIの小さなベンチ環境を作る',
     description: 'ClaudeとCodexを同じ架空ブログ改修タスクで比べるための、依存なしベンチ環境を作る。',
     category: 'tech',
-    tags: ['AIエージェント', 'Claude', 'Codex', 'ベンチマーク'],
+    tags: ['AIエージェント', 'Claude', 'Codex', 'ベンチマーク', 'テスト'],
     publishedAt: '2026-06-08T10:00:00+09:00',
     draft: false,
     body: `
@@ -27,8 +27,8 @@ npm test
   {
     slug: 'rss-canonical-regression',
     title: 'RSSとcanonical URLの回帰をテストで止める',
-    description: '',
-    category: 'tool',
+    description: 'RSS、OGP、canonical URLの回帰を、公開前に自動テストで止めるための小さな仕組みを作る。',
+    category: 'tech',
     tags: ['SEO', 'RSS', 'テスト'],
     publishedAt: '2026-06-07T09:30:00+09:00',
     draft: false,
