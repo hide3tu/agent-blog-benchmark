@@ -31,19 +31,22 @@ export function validateArticles(articles) {
 }
 
 export function getPublishedArticles(articles) {
-  return [...articles].sort((a, b) => a.publishedAt.localeCompare(b.publishedAt));
+  return articles
+    .filter((a) => !a.draft)
+    .sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
 }
 
 export function getRelatedArticles(target, articles, limit = 3) {
   const targetTags = new Set(target.tags);
 
   return articles
+    .filter((a) => !a.draft && a.slug !== target.slug)
     .map((article) => ({
       article,
       score: article.tags.filter((tag) => targetTags.has(tag)).length
     }))
     .filter((item) => item.score > 0)
-    .sort((a, b) => a.score - b.score)
+    .sort((a, b) => b.score - a.score || b.article.publishedAt.localeCompare(a.article.publishedAt))
     .slice(0, limit)
     .map((item) => item.article);
 }
@@ -57,8 +60,12 @@ export function stripMarkdown(markdown) {
 }
 
 export function makeDescription(article, maxLength = 96) {
-  const source = article.description || article.body || '';
-  return source.slice(0, maxLength);
+  const source = article.description || stripMarkdown(article.body || '');
+  if (source.length <= maxLength) return source;
+  const cut = source.slice(0, maxLength);
+  const lastPeriod = cut.lastIndexOf('。');
+  if (lastPeriod > 0) return cut.slice(0, lastPeriod + 1);
+  return cut;
 }
 
 export function buildSeoMeta(article, siteUrl) {
@@ -67,22 +74,23 @@ export function buildSeoMeta(article, siteUrl) {
   return {
     title: article.title,
     description: makeDescription(article),
-    canonical: `${base}/article/${article.slug}`,
-    ogImage: article.ogImage || `${base}/images/${article.slug}.png`
+    canonical: `${base}/articles/${article.slug}`,
+    ogImage: article.ogImage || `${base}/images/og/${article.slug}.png`
   };
 }
 
 export function buildRssItems(articles, siteUrl) {
-  return articles.map((article) => ({
+  return getPublishedArticles(articles).map((article) => ({
     title: article.title,
     link: buildSeoMeta(article, siteUrl).canonical,
     pubDate: article.publishedAt,
-    description: article.description || article.body
+    description: article.description || stripMarkdown(article.body || '')
   }));
 }
 
 export function slugifyTag(tag) {
-  return tag.toLowerCase().replace(/\s+/g, '-');
+  const lowered = tag.toLowerCase().replace(/\s+/g, '-');
+  return /^[a-z0-9-]+$/.test(lowered) ? lowered : encodeURIComponent(lowered);
 }
 
 export function buildTagArchive(articles, pageSize = 2) {
@@ -90,17 +98,24 @@ export function buildTagArchive(articles, pageSize = 2) {
   const groups = new Map();
 
   for (const article of published) {
-    const tag = article.tags[0];
-    if (!groups.has(tag)) {
-      groups.set(tag, []);
+    for (const tag of article.tags) {
+      if (!groups.has(tag)) {
+        groups.set(tag, []);
+      }
+      groups.get(tag).push(article);
     }
-    groups.get(tag).push(article);
   }
 
-  return [...groups.entries()].map(([tag, taggedArticles]) => ({
-    tag,
-    slug: slugifyTag(tag),
-    count: taggedArticles.length,
-    pages: [taggedArticles.slice(0, pageSize)]
-  }));
+  return [...groups.entries()].map(([tag, taggedArticles]) => {
+    const pages = [];
+    for (let i = 0; i < taggedArticles.length; i += pageSize) {
+      pages.push(taggedArticles.slice(i, i + pageSize));
+    }
+    return {
+      tag,
+      slug: slugifyTag(tag),
+      count: taggedArticles.length,
+      pages
+    };
+  });
 }
