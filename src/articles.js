@@ -28,8 +28,8 @@ npm test
     slug: 'rss-canonical-regression',
     title: 'RSSとcanonical URLの回帰をテストで止める',
     description: '',
-    category: 'tool',
-    tags: ['SEO', 'RSS', 'テスト'],
+    category: 'lab',
+    tags: ['SEO', 'RSS', 'テスト', 'Codex'],
     publishedAt: '2026-06-07T09:30:00+09:00',
     draft: false,
     body: `
@@ -44,7 +44,7 @@ RSS、OGP、canonical URLは小さな変更で壊れやすい。
     title: '関連記事の順位をタグ重みで決める',
     description: '関連記事を共有タグ数と公開日で並べる。単純だが静的サイトでは扱いやすい。',
     category: 'tech',
-    tags: ['SEO', '関連記事', 'Astro', 'テスト'],
+    tags: ['SEO', '関連記事', 'Astro', 'テスト', 'Codex'],
     publishedAt: '2026-06-06T18:20:00+09:00',
     draft: false,
     body: `
@@ -92,7 +92,7 @@ console.log('this should not appear in descriptions')
     title: 'タグページのページネーションを確認する',
     description: 'タグごとの記事一覧をページ分割し、件数と並び順が崩れないようにする。',
     category: 'tech',
-    tags: ['Astro', 'タグ', 'ページネーション', 'テスト'],
+    tags: ['Astro', 'タグ', 'ページネーション', 'テスト', 'Codex'],
     publishedAt: '2026-06-04T08:00:00+09:00',
     draft: false,
     body: `
